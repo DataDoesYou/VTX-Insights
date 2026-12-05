@@ -15,7 +15,8 @@ separately authorized request.
 
 Use the read-only VTX fleet monitor connection
 (https://api.vtxmacro.com/insights/monitor/mcp) when it is connected; it only
-ever has `insights:read`. Otherwise use the VTX Insights connection with only
+ever has `insights:read`, plus `insights:admin_read` when a VTX administrator
+approved it. Otherwise use the VTX Insights connection with only
 `insights:read` requested. Setup and scheduling guidance is at
 https://vtxmacro.com/insights. If a read fails or a profile is unavailable, say
 so for that profile. Unavailable is never flat, healthy, or zero.
@@ -23,6 +24,23 @@ so for that profile. Unavailable is never flat, healthy, or zero.
 ## Each check
 
 Run these steps once per check. Reuse the first results instead of rediscovering.
+
+**Administrator monitor.** When the connection lists `fleet.health` and
+`platform.health` (its grant has `insights:admin_read`), supervise every bot on
+the platform, not only owned ones, and still only read:
+
+- Call `platform.health` once and report first what it shows wrong: not ready,
+  raised alarms, failed units or timers, unhealthy or stopped services, a stale
+  server-host heartbeat or probe snapshot, or a last deploy that did not
+  succeed.
+- Call `fleet.health` with `since` set to the window start, following
+  `next_cursor` until it is null. Its rows replace steps 1 to 3 and the equity
+  change of step 4 for the whole platform: desired against confirmed running
+  state, heartbeat age, `last_error`, ERROR and WARN counts by layer, open
+  positions with liquidation distance, equity change, fills, killswitch and
+  protection lane state, and runs that started or ended in the window. A value
+  with `unavailable_reason` is unknown, never zero.
+- Use the steps below only for deeper reads of the owner's own bots.
 
 1. **Runtime and population.** Call `control.bot.status` once with
    `{"selection":{"population":"all"}}`; its matched profiles are the complete
