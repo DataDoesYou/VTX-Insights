@@ -3,7 +3,7 @@
   "name": "io.github.DataDoesYou/vtx-insights",
   "title": "VTX Insights",
   "description": "VTX trading analysis, bot profiles, write-only connections, bot controls, and orders on owned bots.",
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "websiteUrl": "https://vtxmacro.com/insights",
   "repository": {
     "url": "https://github.com/DataDoesYou/VTX-Insights",
