@@ -714,6 +714,18 @@ Inspect:
 - whether repeated evidence, thesis drift, review behavior, or stale context
   affected the chain.
 
+An Agent Mode decision's row carries `agent_evidence`: how many reads the agent
+made through VTX, by capability, and how many outside pages and source lines
+its host recorded. For each material entry, add, exit, and a HOLD that kept a
+losing position, read what it used with `decision.evidence` and the row's
+`decision_reference` (`include_read_answers=false` unless an answer's content
+changes the claim). Its reads are VTX's record; its outside reads and sources
+are reports, and its `evidence` is the agent's own untrusted words. Unrecorded
+reads are unknown, not none. A decision made before its host recorded reads has
+none to show. On an exchange whose markets settle (a binary contract), a
+campaign the market ended closes at its settlement row with no decision, so
+judge the last decision before it as the exit.
+
 Use `decision.context result_view=exposure_metrics` with
 `execution_linkage=all` for complete max-exposure and retained trading-limit
 arithmetic. Use `account.snapshot` for current positions, as of its

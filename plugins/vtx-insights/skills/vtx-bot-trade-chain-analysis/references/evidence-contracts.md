@@ -276,7 +276,10 @@ When event detail is material, reconcile:
 Only direct persisted linkage, unique venue identity, or a Server protective
 leg's binding of its stop or take-profit fill (linkage tier `protective_leg`:
 to the entry decision it protects, or with no decision for a whole-position
-leg) enters exact economics.
+leg), or an exchange's settlement row (tier `exchange_settlement`: a resolved
+binary contract's close at 0 or 1, with no decision) enters exact economics.
+On a binary-contract exchange stored prices are YES prices: a short holds NO,
+whose cost is the payout less the YES price.
 Keep correlated, ambiguous, conflicted, and unmatched rows enumerable but out of
 exact campaign economics. Funding remains unattributed unless a unique exact
 half-open position interval proves attribution. Zero retained funding does not
@@ -375,7 +378,10 @@ unavailable evidence distinct. Treat replay fields as binding:
 
 ## Excursion And Market Evidence
 
-Use `position.excursions summary` before `episode_rows`. Keep
+Use `position.excursions summary` before `episode_rows`. When its
+`timeframe_recommendation` names a coarser `recommended_timeframe` (VTX stored no
+candles at the default, as for markets an agent names), rerun the same request
+with that `timeframe` before judging any path. Keep
 actual-position-path and closing-event groups separate. Reconcile eligible
 counts, exact/possible extrema, candle coverage/gaps, boundary/flip uncertainty,
 and the before-funding realized-PnL-minus-fees label. Judge realized outcomes by
