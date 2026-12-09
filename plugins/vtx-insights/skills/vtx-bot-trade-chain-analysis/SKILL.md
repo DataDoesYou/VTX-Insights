@@ -12,10 +12,18 @@ positions, exits, fees, funding, and PnL. Distinguish repeatable bot problems
 from adverse variance and recommend the smallest useful changes without
 diagnosing from aggregate PnL alone.
 
+Asking the agent is part of every analysis. Before concluding why an agent made
+a decision that matters to the question, ask the agent itself with
+`decision.chat.ask` on that decision (step 4), then check its answer against
+the stored record. Its answer replaces guessing at its reasons; it does not
+replace the record.
+
 ## Boundaries
 
 - Keep the analysis read-only unless the user separately authorizes an exact
-  settings, runtime, profile, connection, or trading action.
+  settings, runtime, profile, connection, or trading action. The one write the
+  analysis itself makes is asking the agent about its decisions
+  (`decision.chat.ask`, step 4), once the user allows it.
 - Resolve the requested population explicitly: owned profiles, named public
   handles or wallets, or the whole public platform.
 - Use profile names in the answer. Do not expose internal IDs, credentials,
@@ -726,6 +734,48 @@ none to show. On an exchange whose markets settle (a binary contract), a
 campaign the market ended closes at its settlement row with no decision, so
 judge the last decision before it as the exit.
 
+### Ask The Agent Why
+
+For every decision that matters to the question (a loss, a missed opportunity,
+an odd choice, a skipped market, an unusual check interval), ask the agent why
+before concluding, in Standard and Deep mode alike:
+
+- **Contract.** `decision.chat.ask` takes the owned `profile`, the exact
+  `decision_reference` from `decision.context`, a `message`, a new
+  `idempotency_key` per question, and optionally `timezone` (default `UTC`). The
+  decision's own AI answers, with the decision's retained context: for a Deep
+  decision, the agent's AI app; otherwise the historical final model (the one
+  that actually answered, after any fallback), never the agent's current
+  model. It saves the question and answer in that decision's Ask the Agent
+  conversation, and never trades or changes settings. It needs the
+  `insights:control` scope, which read-only access lacks, and is a paid model
+  call, so ask the user once for both when the analysis starts. Owned agents
+  only: public and other owners' agents cannot be asked.
+- **Before asking,** read `decision.chat.read` for that decision: an earlier
+  conversation may already answer the question, and every earlier message in it
+  shapes the next answer.
+- **How to ask.** One decision at a time, with neutral, non-leading questions:
+  what it was looking for, what it considered and rejected and why, what would
+  have changed its mind, and whether any data it wanted was missing or
+  unreadable. Never give it the outcome or any hindsight before it answers;
+  later questions in the same conversation see everything said before them.
+- **Results.** A timeout or `in_progress` result is not a failure: retry with
+  the same `idempotency_key`, which never starts a second model call, or read
+  `decision.chat.read`, and use a new key only for a new question. A decision
+  whose model ran only in the owner's browser needs `host_reference` from
+  `host.list`, and its answer is read through `host.command.read`. When VTX
+  refuses to ask a decision (its error says why, such as a model or AI app VTX
+  cannot reach now), record the question as not answerable, use the
+  decision's stored reasoning and, for a Deep decision, its
+  `decision.evidence`, and never present your own reading as the agent's.
+- **Using the answer.** It is a new answer about the decision, written after the
+  fact, not the reasoning that made it. Check it against the stored record: the
+  decision's reasoning, prompt and context, and for a Deep decision its reads.
+  Where the answer and the record disagree, that disagreement is a finding.
+- **Cost.** Each question is a model call on the owner's own key or AI app
+  subscription, plus the Server Mode call fee where the agent runs in Server
+  Mode. Ask about the decisions that matter to the question, not every row.
+
 Use `decision.context result_view=exposure_metrics` with
 `execution_linkage=all` for complete max-exposure and retained trading-limit
 arithmetic. Use `account.snapshot` for current positions, as of its
@@ -964,6 +1014,11 @@ effective.
   A block count shared across policy rows is not proof that the named policy
   caused those blocks.
 
+- Label an agent's `decision.chat.ask` answer as the agent's own account, given
+  after the fact, and say whether the stored record confirms or contradicts it.
+  A reason the agent was not asked, or could not be asked, is unknown, not
+  inferred.
+
 ## Output
 
 Lead with the verdict. Include:
@@ -976,6 +1031,10 @@ Lead with the verdict. Include:
 6. profitable behavior worth preserving;
 7. a keep, tune, pause, or observe recommendation matrix; and
 8. limitations and the evidence that would change the verdict.
+
+For each conclusion about why the agent acted, quote the agent's answers that
+support it, beside the stored evidence that confirms or contradicts them, and
+name the decisions it could not be asked about.
 
 Mark every requested claim `complete`, `partial`, or `blocked`; do not call the
 analysis complete while a material requested claim is partial or blocked.

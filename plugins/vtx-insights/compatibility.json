@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "package_version": "2026.12.4",
-  "content_fingerprint": "542f616482c0e863777be28b9b38a0c5efcbc8d0e529ec56d9bf9aa590231f2b",
+  "package_version": "2026.12.5",
+  "content_fingerprint": "04bf2e720eb3f7ee88524f84806fb56683ca6bfc8b4e67cf17919a9932576c59",
   "server_contract": {
     "minimum": 1,
     "maximum": 1
