@@ -772,6 +772,21 @@ before concluding, in Standard and Deep mode alike:
   fact, not the reasoning that made it. Check it against the stored record: the
   decision's reasoning, prompt and context, and for a Deep decision its reads.
   Where the answer and the record disagree, that disagreement is a finding.
+- **A clear mistake is asked about, not only reported.** A clear mistake or
+  inconsistency in a decision is one the record shows without hindsight: it
+  held after writing that the reason for the trade was gone; it exited on a
+  signal that does not bear on how the market settles (rain at other weather
+  stations while the station the contract settles on stayed dry); it exited
+  against its own written plan. For each one:
+  1. ask what happened, with the neutral questions above, before it hears the
+     outcome;
+  2. after that answer, in the same conversation, give it the outcome and ask
+     what would have prevented the mistake: what it would change in its
+     prompt, in the data it was shown, or in its tools;
+  3. record its answer as an idea for step 6, with the decision, its reasoning
+     and the answer as evidence. A missing, wrong or unreadable figure or tool
+     it names is a VTX data or tool defect: report it to VTX as one, apart
+     from the ideas.
 - **Cost.** Each question is a model call on the owner's own key or AI app
   subscription, plus the Server Mode call fee where the agent runs in Server
   Mode. Ask about the decisions that matter to the question, not every row.
@@ -1034,7 +1049,9 @@ Lead with the verdict. Include:
 
 For each conclusion about why the agent acted, quote the agent's answers that
 support it, beside the stored evidence that confirms or contradicts them, and
-name the decisions it could not be asked about.
+name the decisions it could not be asked about. List each clear mistake with
+the agent's account of it, the fix it proposed as an idea, and any data or
+tool defect it named.
 
 Mark every requested claim `complete`, `partial`, or `blocked`; do not call the
 analysis complete while a material requested claim is partial or blocked.

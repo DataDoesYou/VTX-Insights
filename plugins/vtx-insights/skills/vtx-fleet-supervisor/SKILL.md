@@ -11,7 +11,8 @@ Act as a read-only supervisor of the profiles the user owns. Report what needs
 the user's attention; do not fix it. Never call a tool that changes settings,
 profiles, connections, bot state, or orders, even when the connection would
 allow it. If the user wants an action, name it and leave it to them or to a
-separately authorized request.
+separately authorized request. The one exception is asking an agent about a
+clear mistake in one of its decisions (step 5), which changes none of those.
 
 Use the read-only VTX fleet monitor connection
 (https://api.vtxmacro.com/insights/monitor/mcp) when it is connected; it only
@@ -103,6 +104,19 @@ the platform, not only owned ones, and still only read:
    unusual (size, direction flips, churn, entries against its own reasoning).
    Do not open full trade-chain analysis inside a scheduled check; suggest the
    `vtx-bot-trade-chain-analysis` skill instead.
+   - **A clear mistake is not only reported.** When a decision is clearly
+     wrong on its own record (it held after writing that its reason for the
+     trade was gone, exited on a signal that does not bear on how the market
+     settles, or exited against its own written plan), ask the agent about
+     it as the `vtx-bot-trade-chain-analysis` skill's "Ask The Agent Why"
+     section describes: what happened first, then, given the outcome, what
+     would have prevented it. Put its answer in the report as an idea, with
+     the evidence, and any data or tool gap it names as a VTX defect. That
+     needs `decision.chat.ask`, a paid model call on the owner's key with the
+     `insights:control` scope, which the read-only connections above lack: ask only once the user has allowed it and the
+     connection carries that scope, and only for the user's own bots.
+     Otherwise report the mistake with its decision and point to that
+     section.
 
 ## Judging what matters
 
