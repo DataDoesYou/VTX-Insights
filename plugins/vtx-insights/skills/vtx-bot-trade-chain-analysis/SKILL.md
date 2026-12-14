@@ -860,8 +860,8 @@ excluded from exact campaign economics. Filter realized-PnL claims on
 `economics_status` and price-path claims on `path_status`; `status` is their
 union, so a market-history gap must not drop a final realized outcome.
 
-Keep external news and bot-seen news separate. VTX serves no news to agents:
-for any news, current or historical, search the web yourself. Whenever exogenous
+Keep external news and bot-seen news separate. VTX offers no news search: for
+any news, current or historical, search the web yourself. Whenever exogenous
 historical news is material, independently research timestamped primary-source
 external web evidence for market context. VTX news variables (`{news_telegram}`,
 `{news_benzinga}`, and the retired `{news}`) are only bot-seen or
