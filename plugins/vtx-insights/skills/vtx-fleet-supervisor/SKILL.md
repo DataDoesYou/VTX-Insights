@@ -11,8 +11,9 @@ Act as a read-only supervisor of the profiles the user owns. Report what needs
 the user's attention; do not fix it. Never call a tool that changes settings,
 profiles, connections, bot state, or orders, even when the connection would
 allow it. If the user wants an action, name it and leave it to them or to a
-separately authorized request. The one exception is asking an agent about a
-clear mistake in one of its decisions (step 5), which changes none of those.
+separately authorized request. The one exception is asking an agent why about
+an issue or a clear mistake in its decisions (step 5), which changes none of
+those.
 
 Use the read-only VTX fleet monitor connection
 (https://api.vtxmacro.com/insights/monitor/mcp) when it is connected; it only
@@ -102,20 +103,29 @@ the platform, not only owned ones, and still only read:
 5. **Odd trades.** When results or excursions point at a specific bot, read its
    recent trades or `decisions.history` for that window to explain what looks
    unusual (size, direction flips, churn, entries against its own reasoning).
-   Do not open full trade-chain analysis inside a scheduled check; suggest the
-   `vtx-bot-trade-chain-analysis` skill instead.
+   - **An issue is investigated, not only flagged.** For each agent issue the
+     check finds (a loss that crosses a limit the user set, a large give-back
+     of a peak gain, an order the agent did not mean, an exit against its own
+     plan, an odd trade), reconstruct that position's trade chain as the
+     `vtx-bot-trade-chain-analysis` skill describes, scoped to that one chain:
+     its entry, adds, protection, excursions, exit and the decisions behind
+     each. Then ask the agent why, as below. Report the chain, the agent's
+     answer and what they show together. Keep the rest of the fleet's check
+     to the summary; a full analysis of many bots stays with that skill.
    - **A clear mistake is not only reported.** When a decision is clearly
-     wrong on its own record (it held after writing that its reason for the
-     trade was gone, exited on a signal that does not bear on how the market
-     settles, or exited against its own written plan), ask the agent about
-     it as the `vtx-bot-trade-chain-analysis` skill's "Ask The Agent Why"
-     section describes: what happened first, then, given the outcome, what
+     wrong on its own record, or behind an issue above (it held after writing
+     that its reason for the trade was gone, exited on a signal that does not
+     bear on how the market settles, or exited against its own written plan),
+     ask the agent about it as the `vtx-bot-trade-chain-analysis` skill's "Ask
+     The Agent Why" section describes: what happened first, then, given the outcome, what
      would have prevented it. Put its answer in the report as an idea, with
      the evidence, and any data or tool gap it names as a VTX defect. That
      needs `decision.chat.ask`, a paid model call on the owner's key with the
-     `insights:control` scope, which the read-only connections above lack: ask only once the user has allowed it and the
-     connection carries that scope, and only for the user's own bots.
-     Otherwise report the mistake with its decision and point to that
+     `insights:control` scope, which the read-only connections above lack:
+     ask only once the user has allowed it and the connection carries that
+     scope, and only for the user's own bots. Once allowed, every issue and
+     clear mistake is asked about without asking the user again. Otherwise
+     report the chain or the mistake with its decision and point to that
      section.
 
 ## Judging what matters
