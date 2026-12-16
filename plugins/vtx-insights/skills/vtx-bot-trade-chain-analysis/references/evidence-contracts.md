@@ -71,9 +71,11 @@ For complete-chunk mode:
    for `encoding=utf-8`, or decode `base64_data` for `encoding=base64`.
 4. Verify raw `byte_count` and `content_hash` before acknowledging the ordinal.
 5. Acknowledge each verified batch's consecutive `{ordinal, content_hash}` rows
-   through `artifact.resume`, and never reread a verified chunk. Call
-   `artifact.resume` with an empty list only to recover after an interruption,
-   then retry only the unconfirmed ordinals it reports.
+   through `artifact.resume`, and never reread a verified chunk you still hold.
+   Call `artifact.resume` with an empty list only to recover after an
+   interruption, then retry only the unconfirmed ordinals it reports. If verified
+   chunks were lost, page them again with `artifact.manifest` `from_ordinal`
+   (0 for the whole artifact) and read them before `expires_at`.
 6. Accept retrieval as complete only when resume reports complete and returned
    rows/counts reconcile.
 
@@ -101,11 +103,13 @@ work in that one step:
    by the artifact handle and the batch's first ordinal, so another artifact
    never overwrites it and repeating the step overwrites that batch instead of
    appending it twice.
-3. Only then acknowledge those rows through `artifact.resume`. The server stops
-   serving acknowledged chunks, so acknowledging before the text is persisted
-   loses it if the step fails. After an interruption, an empty `artifact.resume`
-   recovers the checkpoint; acknowledge persisted but unacknowledged rows from
-   the stored hashes instead of rereading them.
+3. Only then acknowledge those rows through `artifact.resume`. After an
+   interruption, an empty `artifact.resume` recovers the checkpoint; acknowledge
+   persisted but unacknowledged rows from the stored hashes instead of rereading
+   them. Acknowledged chunks stay readable until the artifact's `expires_at`: if
+   stored text is lost, call `artifact.manifest` with `from_ordinal` set to the
+   first lost ordinal and read those chunks again, paging with `from_ordinal`
+   until the checkpoint.
 4. Once resume reports complete, walk the stored batches from ordinal 0: each
    next key is that handle with the previous batch's last ordinal plus one,
    until the manifest's `chunk_count` is reached. A missing key is a gap, so
